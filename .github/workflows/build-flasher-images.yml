@@ -38,6 +38,8 @@ jobs:
           pip3 install --break-system-packages -r requirements.txt
 
       - name: Build Flasher Image for ${{ matrix.board }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 radxa_flasher_builder.py build ${{ matrix.board }}
           xz -9 -k dist/${{ matrix.board }}-flasher.img

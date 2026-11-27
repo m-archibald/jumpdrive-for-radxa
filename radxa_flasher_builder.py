@@ -81,7 +81,11 @@ def fetch_board_release_image(board_key, board_cfg):
 
     print(f"Querying GitHub release for {repo}...")
     api_url = f"https://api.github.com/repos/{repo}/releases"
-    req = urllib.request.Request(api_url, headers={"User-Agent": "Mozilla/5.0"})
+    headers = {"User-Agent": "Mozilla/5.0"}
+    gh_token = os.environ.get("GITHUB_TOKEN")
+    if gh_token:
+        headers["Authorization"] = f"token {gh_token}"
+    req = urllib.request.Request(api_url, headers=headers)
     releases = json.loads(urllib.request.urlopen(req).read().decode("utf-8"))
 
     target_asset = None
@@ -155,7 +159,10 @@ def build_initramfs(work_dir, alpine_tar, base_rootfs_img=None):
     # User home directory
     home_radxa = initramfs_root / "home/radxa"
     home_radxa.mkdir(parents=True, exist_ok=True)
-    os.chown(home_radxa, 1000, 1000)
+    try:
+        os.chown(home_radxa, 1000, 1000)
+    except Exception:
+        pass
 
     # Dropbear host key directory & sudo shim
     (etc_dir / "dropbear").mkdir(parents=True, exist_ok=True)
@@ -179,6 +186,10 @@ ln -sf /proc/self/fd/1 /dev/stdout 2>/dev/null
 ln -sf /proc/self/fd/2 /dev/stderr 2>/dev/null
 
 mdev -s 2>/dev/null
+
+# Ensure runtime home directory permissions
+mkdir -p /home/radxa
+chown -R radxa:radxa /home/radxa 2>/dev/null || true
 
 echo ""
 echo "=========================================================="
@@ -352,15 +363,44 @@ def build_board_image(board_key, board_cfg):
     extracted_kernel_dir = work_dir / "extracted_kernel"
     extracted_kernel_dir.mkdir(parents=True, exist_ok=True)
 
-    rootfs_img = work_dir / "2.rootfs.img"
-    if not rootfs_img.exists():
-        run_cmd(f"7z e -y {base_img} -o{work_dir} 2.rootfs.img")
+    rootfs_candidates = list(work_dir.glob("*rootfs*"))
+    if not rootfs_candidates:
+        run_cmd(f"7z e -y {base_img} -o{work_dir} '*rootfs*' '2.rootfs.img' 2>/dev/null || true")
+        rootfs_candidates = list(work_dir.glob("*rootfs*"))
+    if not rootfs_candidates:
+        run_cmd(f"7z e -y {base_img} -o{work_dir} '*.img' 2>/dev/null || true")
+        img_partitions = sorted(work_dir.glob("*.img"), key=lambda p: p.stat().st_size, reverse=True)
+        if img_partitions:
+            rootfs_img = img_partitions[0]
+        else:
+            raise RuntimeError(f"Could not extract rootfs partition from {base_img}")
+    else:
+        rootfs_img = max(rootfs_candidates, key=lambda p: p.stat().st_size)
 
-    dtb_path = board_cfg["dtb"]
-    run_cmd(f"7z e -y {rootfs_img} -o{extracted_kernel_dir} boot/vmlinuz* usr/lib/linux-image-*/{dtb_path}")
+    dtb_target = Path(board_cfg["dtb"]).name
+    # Extract kernel vmlinuz (ignore exit code if some patterns don't exist)
+    run_cmd(f"7z e -y {rootfs_img} -o{extracted_kernel_dir} 'boot/vmlinuz*' 'usr/lib/modules/*/vmlinuz*' 'vmlinuz*' 2>/dev/null || true")
+    # Extract dtb - search target name
+    run_cmd(f"7z e -r -y {rootfs_img} -o{extracted_kernel_dir} '*{dtb_target}' 2>/dev/null || true")
 
-    kernel_bin = list(extracted_kernel_dir.glob("vmlinuz*"))[0]
-    dtb_bin = list(extracted_kernel_dir.glob("*.dtb"))[0]
+    kernel_bins = list(extracted_kernel_dir.glob("vmlinuz*"))
+    if not kernel_bins:
+        run_cmd(f"7z e -r -y {rootfs_img} -o{extracted_kernel_dir} '*vmlinuz*' 2>/dev/null || true")
+        kernel_bins = list(extracted_kernel_dir.glob("vmlinuz*"))
+    if not kernel_bins:
+        raise RuntimeError(f"Could not find kernel vmlinuz in {rootfs_img}")
+    kernel_bin = kernel_bins[0]
+
+    dtb_bins = list(extracted_kernel_dir.glob(f"*{dtb_target}*"))
+    if not dtb_bins:
+        soc = board_cfg.get("soc", "")
+        run_cmd(f"7z e -r -y {rootfs_img} -o{extracted_kernel_dir} '*{soc}*.dtb' 2>/dev/null || true")
+        dtb_bins = list(extracted_kernel_dir.glob("*.dtb"))
+    if not dtb_bins:
+        raise RuntimeError(f"Could not find DTB for {board_key} (expected {dtb_target}) in {rootfs_img}")
+
+    exact_matches = [d for d in dtb_bins if d.name == dtb_target]
+    dtb_bin = exact_matches[0] if exact_matches else dtb_bins[0]
 
     # Step 3: Build Alpine Initramfs with Dropbear, wpa_supplicant, WiFi firmware & Dual-LUN
     initramfs_gz = build_initramfs(work_dir, alpine_tar, base_rootfs_img=rootfs_img)
