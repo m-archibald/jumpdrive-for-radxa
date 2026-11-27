@@ -1,0 +1,49 @@
+name: Build Radxa Flasher Images
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      board:
+        description: 'Target board (or "all")'
+        required: true
+        default: 'all'
+
+jobs:
+  matrix-build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        board:
+          - radxa-zero3w
+          - radxa-zero3e
+          - rock-3a
+          - rock-3c
+          - rock-4c-plus
+          - rock-5a
+          - rock-5b
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full e2fsprogs fdisk xz-utils cpio python3-pip
+          pip3 install --break-system-packages -r requirements.txt
+
+      - name: Build Flasher Image for ${{ matrix.board }}
+        run: |
+          python3 radxa_flasher_builder.py build ${{ matrix.board }}
+          xz -9 -k dist/${{ matrix.board }}-flasher.img
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.board }}-flasher
+          path: dist/${{ matrix.board }}-flasher.img.xz

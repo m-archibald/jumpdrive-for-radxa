@@ -1,0 +1,72 @@
+{
+  "radxa-zero3w": {
+    "name": "Radxa Zero 3W",
+    "family": "rockchip",
+    "soc": "rk3566",
+    "dtb": "rockchip/rk3566-radxa-zero3.dtb",
+    "repo": "radxa-build/radxa-zero3",
+    "tag": "b6",
+    "image_pattern": "*debian_bullseye_cli*.img.xz",
+    "bootloader_sectors": 32768
+  },
+  "radxa-zero3e": {
+    "name": "Radxa Zero 3E",
+    "family": "rockchip",
+    "soc": "rk3566",
+    "dtb": "rockchip/rk3566-radxa-zero3e.dtb",
+    "repo": "radxa-build/radxa-zero3",
+    "tag": "b6",
+    "image_pattern": "*debian_bullseye_cli*.img.xz",
+    "bootloader_sectors": 32768
+  },
+  "rock-3a": {
+    "name": "Radxa ROCK 3A",
+    "family": "rockchip",
+    "soc": "rk3568",
+    "dtb": "rockchip/rk3568-radxa-rock-3a.dtb",
+    "repo": "radxa-build/rock-3a",
+    "tag": "b38",
+    "image_pattern": "*cli*.img.xz",
+    "bootloader_sectors": 32768
+  },
+  "rock-3c": {
+    "name": "Radxa ROCK 3C",
+    "family": "rockchip",
+    "soc": "rk3566",
+    "dtb": "rockchip/rk3566-radxa-rock-3c.dtb",
+    "repo": "radxa-build/rock-3c",
+    "tag": "b38",
+    "image_pattern": "*cli*.img.xz",
+    "bootloader_sectors": 32768
+  },
+  "rock-4c-plus": {
+    "name": "Radxa ROCK 4C+",
+    "family": "rockchip",
+    "soc": "rk3399",
+    "dtb": "rockchip/rk3399-rock-4c-plus.dtb",
+    "repo": "radxa-build/rock-4c-plus",
+    "tag": "b38",
+    "image_pattern": "*cli*.img.xz",
+    "bootloader_sectors": 32768
+  },
+  "rock-5a": {
+    "name": "Radxa ROCK 5A",
+    "family": "rockchip",
+    "soc": "rk3588s",
+    "dtb": "rockchip/rk3588s-radxa-rock-5a.dtb",
+    "repo": "radxa-build/rock-5a",
+    "tag": "b38",
+    "image_pattern": "*cli*.img.xz",
+    "bootloader_sectors": 32768
+  },
+  "rock-5b": {
+    "name": "Radxa ROCK 5B",
+    "family": "rockchip",
+    "soc": "rk3588",
+    "dtb": "rockchip/rk3588-radxa-rock-5b.dtb",
+    "repo": "radxa-build/rock-5b",
+    "tag": "b38",
+    "image_pattern": "*cli*.img.xz",
+    "bootloader_sectors": 32768
+  }
+}

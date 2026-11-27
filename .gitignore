@@ -1,0 +1,29 @@
+# Build directories and caches
+build/
+dist/
+*.img
+*.img.xz
+*.img.sha512
+*.fat
+*.tar.gz
+*.apk
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+env/
+venv/
+ENV/
+
+# System / Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+radxa-imager-repo.json
