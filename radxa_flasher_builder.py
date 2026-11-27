@@ -269,8 +269,13 @@ def create_fat32_boot_partition(boot_fat_path, boot_size_mb, initramfs_root, ker
     with open(boot_fat_path, "wb") as f:
         f.truncate(boot_size_mb * 1024 * 1024)
 
-    # 2. Format with mkfs.vfat via QEMU using busybox in initramfs
-    mkfs_cmd = f'qemu-aarch64-static -L "{initramfs_root}" "{initramfs_root}/bin/busybox" mkfs.vfat -F 32 -n "boot" {boot_fat_path}'
+    # 2. Format with mkfs.vfat (prefer native host tool, fallback to QEMU via busybox)
+    if shutil.which("mkfs.vfat"):
+        mkfs_cmd = f'mkfs.vfat -F 32 -n "boot" {boot_fat_path}'
+    elif shutil.which("qemu-aarch64-static"):
+        mkfs_cmd = f'qemu-aarch64-static -L "{initramfs_root}" "{initramfs_root}/bin/busybox" mkfs.vfat -F 32 -n "boot" {boot_fat_path}'
+    else:
+        raise RuntimeError("Neither 'mkfs.vfat' (dosfstools) nor 'qemu-aarch64-static' found. Please install dosfstools.")
     run_cmd(mkfs_cmd)
 
     # 3. Populate FAT32 filesystem using pyfatfs

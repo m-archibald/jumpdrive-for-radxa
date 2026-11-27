@@ -113,7 +113,7 @@ cat /proc/partitions
 ### Prerequisites
 On Debian/Ubuntu:
 ```bash
-sudo apt-get install -y p7zip-full e2fsprogs fdisk xz-utils cpio python3-pip
+sudo apt-get install -y p7zip-full e2fsprogs fdisk xz-utils cpio python3-pip dosfstools
 pip3 install -r requirements.txt
 ```
 
