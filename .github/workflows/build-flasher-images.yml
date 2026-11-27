@@ -34,7 +34,7 @@ jobs:
       - name: Install build prerequisites
         run: |
           sudo apt-get update
-          sudo apt-get install -y p7zip-full e2fsprogs fdisk xz-utils cpio python3-pip dosfstools qemu-user-static
+          sudo apt-get install -y p7zip-full e2fsprogs fdisk xz-utils cpio python3-pip dosfstools
           pip3 install --break-system-packages -r requirements.txt
 
       - name: Build Flasher Image for ${{ matrix.board }}

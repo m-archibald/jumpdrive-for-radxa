@@ -270,8 +270,9 @@ def create_fat32_boot_partition(boot_fat_path, boot_size_mb, initramfs_root, ker
         f.truncate(boot_size_mb * 1024 * 1024)
 
     # 2. Format with mkfs.vfat (prefer native host tool, fallback to QEMU via busybox)
-    if shutil.which("mkfs.vfat"):
-        mkfs_cmd = f'mkfs.vfat -F 32 -n "boot" {boot_fat_path}'
+    mkfs_bin = shutil.which("mkfs.vfat") or ("/sbin/mkfs.vfat" if os.path.exists("/sbin/mkfs.vfat") else None) or ("/usr/sbin/mkfs.vfat" if os.path.exists("/usr/sbin/mkfs.vfat") else None)
+    if mkfs_bin:
+        mkfs_cmd = f'{mkfs_bin} -F 32 -n "boot" {boot_fat_path}'
     elif shutil.which("qemu-aarch64-static"):
         mkfs_cmd = f'qemu-aarch64-static -L "{initramfs_root}" "{initramfs_root}/bin/busybox" mkfs.vfat -F 32 -n "boot" {boot_fat_path}'
     else:
