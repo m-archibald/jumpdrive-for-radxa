@@ -34,8 +34,7 @@ Turns your Radxa board into a high-speed, dual-slot USB flasher and recovery doc
 
 6. **Out-of-the-Box WiFi & SSH (`radxa` / `radxa`)**:
    * Dropbear SSH server is pre-configured and active on port 22 across all network interfaces (Ethernet, WiFi, and USB Ethernet).
-   * **Simple Manual WiFi**: Pop the SD card into Windows and edit `wifi.txt` with your network SSID & password.
-   * **Raspberry Pi Imager OS Customization**: Fully compatible with Imager's customization dialog (setting WiFi, hostname, and credentials).
+   * **Simple Manual WiFi**: Pop the SD card into your computer and edit `wifi.txt` on the boot partition with your network SSID & password.
    * Default credentials:
      * **User**: `radxa` | **Password**: `radxa` (with `sudo` permissions)
      * **Root**: `root` | **Password**: `radxa`
@@ -133,7 +132,7 @@ pip3 install -r requirements.txt
 ./radxa_flasher_builder.py build all
 ```
 
-Output raw disk images and Raspberry Pi Imager repo manifests are generated in the `dist/` directory.
+Output raw disk images are generated in the `dist/` directory.
 
 ---
 

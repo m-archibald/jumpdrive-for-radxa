@@ -4,7 +4,7 @@ Radxa Dual-Storage Flasher Multi-Board Builder
 - Alpine Linux in RAM (Zero-Risk eMMC & MicroSD Flasher)
 - Exposes BOTH eMMC (LUN 0) and MicroSD (LUN 1) simultaneously
 - SSH enabled by default (radxa/radxa & root/radxa)
-- Auto-WiFi provisioning from FAT32 boot partition (Raspberry Pi Imager & wifi.txt compatible)
+- Auto-WiFi provisioning from FAT32 boot partition (via wifi.txt)
 - Idle alive heartbeat LED blip every 2.5s
 """
 
@@ -318,31 +318,9 @@ label flasher
 
 # ssid=YourWiFiNetworkName
 # psk=YourWiFiPassword
-
-# (Raspberry Pi Imager 'wpa_supplicant.conf', 'network-config', and 'firstrun.sh' are also supported!)
 """
     with fs.open("wifi.txt", "w") as f_out:
         f_out.write(wifi_template)
-
-    # Raspberry Pi Imager compatibility files (forces recognition across all Imager versions)
-    config_txt = """# Raspberry Pi Imager compatibility config.txt
-[all]
-dtoverlay=dwc2
-"""
-    with fs.open("config.txt", "w") as f_out:
-        f_out.write(config_txt)
-
-    cmdline_txt = "console=ttyFIQ0,1500000 console=tty1 earlycon quiet loglevel=3\n"
-    with fs.open("cmdline.txt", "w") as f_out:
-        f_out.write(cmdline_txt)
-
-    issue_txt = "Raspberry Pi reference 2023-10-10\nGenerated using pi-gen, web: https://github.com/RPi-Distro/pi-gen\n"
-    with fs.open("issue.txt", "w") as f_out:
-        f_out.write(issue_txt)
-
-    # Empty ssh file to indicate SSH is enabled (Pi Imager convention)
-    with fs.open("ssh", "w") as f_out:
-        f_out.write("")
 
     fs.close()
     print("FAT32 boot partition populated successfully.")
@@ -457,32 +435,8 @@ start=32768, size={boot_size_mb * 2048}, type=c, bootable
     if board_key == "radxa-zero3w":
         shutil.copy(out_img, BASE_DIR / "radxa03w-flasher.img")
 
-    # Generate Raspberry Pi Imager repository manifest enabling GUI customization dialog
-    repo_manifest = {
-        "imager": {
-            "latest_version": "2.0.0",
-            "url": "https://www.raspberrypi.com/software/"
-        },
-        "os_list": [
-            {
-                "name": f"{board_cfg['name']} Dual-Storage Flasher",
-                "description": f"RAM-resident Alpine Jumpdrive for {board_cfg['name']} (eMMC & SD over USB-C)",
-                "icon": "https://downloads.raspberrypi.com/imager/icons/RPi_4.png",
-                "url": f"file://{out_img.resolve()}",
-                "init_format": "systemd",
-                "devices": ["any"]
-            }
-        ]
-    }
-    repo_path = OUTPUT_DIR / f"{board_key}-imager-repo.json"
-    with open(repo_path, "w") as f_repo:
-        json.dump(repo_manifest, f_repo, indent=2)
-    if board_key == "radxa-zero3w":
-        shutil.copy(repo_path, BASE_DIR / "radxa-imager-repo.json")
-
     print(f"\n[SUCCESS] Generated: {out_img}")
     print(f"Image Size: {out_img.stat().st_size / (1024*1024):.1f} MB (FAT32 partition: {boot_size_mb} MB)")
-    print(f"Pi Imager Repo Manifest: {repo_path}")
     return out_img
 
 def main():
