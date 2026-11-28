@@ -93,17 +93,22 @@ cat /proc/partitions
 
 ---
 
-## Supported Boards
+## Supported Boards & Hardware Testing Status
 
-| Board | SoC | Architecture | Storage Supported |
-| :--- | :--- | :--- | :--- |
-| **Radxa Zero 3W** | RK3566 | aarch64 | eMMC + MicroSD |
-| **Radxa Zero 3E** | RK3566 | aarch64 | eMMC + MicroSD |
-| **Radxa Rock 3A** | RK3568 | aarch64 | eMMC + MicroSD |
-| **Radxa Rock 3C** | RK3566 | aarch64 | eMMC + MicroSD |
-| **Radxa Rock 4C+** | RK3399 | aarch64 | eMMC + MicroSD |
-| **Radxa Rock 5A** | RK3588S | aarch64 | eMMC + MicroSD |
-| **Radxa Rock 5B** | RK3588 | aarch64 | eMMC + MicroSD |
+> [!NOTE]
+> **Physical Hardware Testing**:
+> * **Radxa Zero 3W**: **Fully tested and verified on physical hardware**. Dual USB storage exposure (eMMC + MicroSD), high-speed streaming writes, dynamic card hotplug/eject, LED activity monitors, serial console, and Wi-Fi/SSH have all been validated on device.
+> * **Other boards (Zero 3E, Rock 3A, Rock 3C, Rock 4C+, Rock 5A, Rock 5B)**: Built using official Radxa vendor BSP kernels and board-specific device trees. While the architecture and gadget subsystem are identical, they have not yet been tested on physical hardware. Testing feedback and PRs are welcome!
+
+| Board | SoC | Architecture | Storage Supported | Hardware Tested |
+| :--- | :--- | :--- | :--- | :--- |
+| **Radxa Zero 3W** | RK3566 | aarch64 | eMMC + MicroSD | **Yes (Verified on Physical Board)** |
+| **Radxa Zero 3E** | RK3566 | aarch64 | eMMC + MicroSD | Untested (Shares Zero 3W SoC/Kernel) |
+| **Radxa Rock 3A** | RK3568 | aarch64 | eMMC + MicroSD | Untested |
+| **Radxa Rock 3C** | RK3566 | aarch64 | eMMC + MicroSD | Untested |
+| **Radxa Rock 4C+** | RK3399 | aarch64 | eMMC + MicroSD | Untested |
+| **Radxa Rock 5A** | RK3588S | aarch64 | eMMC + MicroSD | Untested |
+| **Radxa Rock 5B** | RK3588 | aarch64 | eMMC + MicroSD | Untested |
 
 ---
 
