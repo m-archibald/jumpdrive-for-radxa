@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "Radxa Community Forum"
+    url: "https://forum.radxa.com"
+    about: "Discuss Radxa hardware, bootloaders, and projects with the Radxa community"

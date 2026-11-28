@@ -1,0 +1,72 @@
+name: "Hardware Test Report"
+description: "Report test results for a Radxa board tested with Jumpdrive"
+title: "[Board Test]: <Board Model> hardware test results"
+labels: ["hardware-test", "community-verification"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping verify Jumpdrive on physical hardware! Please share your testing results below to help expand verified board support.
+
+  - type: dropdown
+    id: board
+    attributes:
+      label: Board Model
+      description: Which Radxa board did you test?
+      options:
+        - "Radxa Zero 3W"
+        - "Radxa Zero 3E"
+        - "Radxa ROCK 3A"
+        - "Radxa ROCK 3C"
+        - "Radxa ROCK 4C+"
+        - "Radxa ROCK 5A"
+        - "Radxa ROCK 5B"
+        - "Other (specify in notes)"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: boot_status
+    attributes:
+      label: Boot & Initialization
+      description: Check all steps that functioned as expected
+      options:
+        - label: "Board booted Jumpdrive from MicroSD card"
+        - label: "Onboard LED showed idle heartbeat pulse (~2.5s blip)"
+        - label: "USB Serial console (/dev/ttyACM0 or Windows COM) accessible at 115200 baud"
+        - label: "Wi-Fi connected successfully using wifi.txt"
+        - label: "SSH session accessible (radxa/radxa)"
+
+  - type: checkboxes
+    id: storage_detection
+    attributes:
+      label: USB Storage & Host PC Recognition
+      description: Check all drives exposed over USB-C to your host computer
+      options:
+        - label: "LUN 0: MicroSD card appeared as USB storage"
+        - label: "LUN 1: Internal eMMC appeared as USB storage"
+        - label: "Both storage drives appeared simultaneously"
+        - label: "Dynamic hotplug: Pulling MicroSD cleanly ejected drive without corruption"
+        - label: "Dynamic hotplug: Re-inserting MicroSD dynamically remounted drive"
+
+  - type: input
+    id: write_speed
+    attributes:
+      label: Flashing Performance
+      description: "Which imaging tool did you use (Raspberry Pi Imager, Rufus, Etcher) and what sustained write speed did you observe?"
+      placeholder: "e.g., Raspberry Pi Imager flashing Ubuntu to eMMC at ~34 MB/s"
+    validations:
+      required: false
+
+  - type: textarea
+    id: jumpdrive_log
+    attributes:
+      label: Jumpdrive Boot Log (/var/log/jumpdrive.log)
+      description: "Paste output of 'cat /var/log/jumpdrive.log' or 'cat /proc/partitions' if available"
+      render: shell
+
+  - type: textarea
+    id: additional_notes
+    attributes:
+      label: Additional Notes & Hardware Configuration
+      description: "RAM size, eMMC capacity, host OS (Windows 11, macOS, Linux distribution), or any quirks encountered"

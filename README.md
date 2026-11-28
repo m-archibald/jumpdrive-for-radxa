@@ -98,7 +98,7 @@ cat /proc/partitions
 > [!NOTE]
 > **Physical Hardware Testing**:
 > * **Radxa Zero 3W**: **Fully tested and verified on physical hardware**. Dual USB storage exposure (eMMC + MicroSD), high-speed streaming writes, dynamic card hotplug/eject, LED activity monitors, serial console, and Wi-Fi/SSH have all been validated on device.
-> * **Other boards (Zero 3E, Rock 3A, Rock 3C, Rock 4C+, Rock 5A, Rock 5B)**: Built using official Radxa vendor BSP kernels and board-specific device trees. While the architecture and gadget subsystem are identical, they have not yet been tested on physical hardware. Testing feedback and PRs are welcome!
+> * **Other boards (Zero 3E, Rock 3A, Rock 3C, Rock 4C+, Rock 5A, Rock 5B)**: Built using official Radxa vendor BSP kernels and board-specific device trees. While the architecture and gadget subsystem are identical, they have not yet been tested on physical hardware. Testing feedback is welcome — please [submit a Hardware Test Report](https://github.com/m-archibald/jumpdrive-for-radxa/issues/new?template=hardware-test-report.yml)!
 
 | Board | SoC | Architecture | Storage Supported | Hardware Tested |
 | :--- | :--- | :--- | :--- | :--- |
